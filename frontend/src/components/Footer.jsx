@@ -4,6 +4,7 @@ import Logo from './Logo'
 import { useShop } from '../context/ShopContext'
 import { useNavigate } from 'react-router-dom'
 import { subscribeNewsletter } from '../services/subscribeService'
+import FeedbackSlider from './FeedbackSlider'
 
 const trustIconComponents = { ShieldCheck, Truck, Headphones, Lock, RotateCcw, Box, Gift, Sparkles }
 
@@ -54,6 +55,9 @@ export default function Footer({ showFeatures = true }) {
 
   return (
     <>
+      {/* ── Customer Feedbacks / Testimonials Slider ── */}
+      {showFeatures && <FeedbackSlider />}
+
       {/* ── Features Bar (all pages except Login/Signup) ── */}
       {showFeatures && (
         <section className="bg-white border-t border-b border-gray-100 py-6">

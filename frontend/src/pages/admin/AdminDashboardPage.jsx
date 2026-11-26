@@ -16,6 +16,7 @@ import FooterTab from '../../components/admin/tabs/FooterTab'
 import PagesTab from '../../components/admin/tabs/PagesTab'
 import OffersUpdatesTab from '../../components/admin/tabs/OffersUpdatesTab'
 import AnalyticsTab from '../../components/admin/tabs/AnalyticsTab'
+import FeedbacksTab from '../../components/admin/tabs/FeedbacksTab'
 import { useAdminAuth } from '../../context/AdminAuthContext'
 import { useShop } from '../../context/ShopContext'
 
@@ -29,6 +30,7 @@ const titles = {
   inventory: 'Inventory',
   orders: 'Orders',
   'offers-updates': 'Offers & Updates',
+  feedbacks: 'Customer Feedbacks',
   customers: 'Customers',
   analytics: 'Analytics',
   branding: 'Branding',
@@ -109,6 +111,7 @@ export default function AdminDashboardPage() {
           {activeTab === 'inventory' && <InventoryTab />}
           {activeTab === 'orders' && <OrdersTab />}
           {activeTab === 'offers-updates' && <OffersUpdatesTab />}
+          {activeTab === 'feedbacks' && <FeedbacksTab />}
           {activeTab === 'customers' && <CustomersTab />}
           {activeTab === 'analytics' && <AnalyticsTab />}
           {activeTab === 'branding' && <BrandingTab />}

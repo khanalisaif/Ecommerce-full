@@ -22,6 +22,7 @@ import siteContentRoutes from "./user/siteContent.routes.js";
 import chatRoutes from "./user/chat.routes.js";
 import subscribeRoutes from "./user/subscribe.routes.js";
 import deliveryRoutes from "./user/delivery.routes.js";
+import userFeedbackRoutes from "./user/feedback.routes.js";
 
 // admin-side (auth-protected except /admin/auth)
 import adminAuthRoutes from "./admin/auth.routes.js";
@@ -34,6 +35,7 @@ import adminSiteContentRoutes from "./admin/siteContent.routes.js";
 import adminBroadcastRoutes from "./admin/broadcast.routes.js";
 import adminCouponRoutes from "./admin/coupon.routes.js";
 import analyticsRoutes from "./admin/analytics.routes.js";
+import adminFeedbackRoutes from "./admin/feedback.routes.js";
 
 const router = express.Router();
 
@@ -61,6 +63,7 @@ router.use("/chat", chatRoutes); // /chat — AI shopping assistant
 router.use("/user/subscribe", subscribeRoutes); // /user/subscribe — newsletter email subscription (public)
 router.use("/user/unsubscribe", subscribeRoutes); // /user/unsubscribe/:token — direct unsubscribe alias
 router.use("/user/delivery", deliveryRoutes); // /user/delivery/tat, /user/delivery/serviceability — Delhivery TAT & pincode check (public)
+router.use("/user/feedbacks", userFeedbackRoutes); // /user/feedbacks — public customer testimonials
 
 // ---------- Admin ----------
 router.use("/admin/auth", adminAuthRoutes);
@@ -72,6 +75,7 @@ router.use("/admin/dashboard", adminDashboardRoutes);
 router.use("/admin/content", adminSiteContentRoutes); // /admin/content/:key — generic CMS key/value store (admin write)
 router.use("/admin/broadcast", adminBroadcastRoutes);
 router.use("/admin/coupons", adminCouponRoutes);
+router.use("/admin/feedbacks", adminFeedbackRoutes); // /admin/feedbacks — manage feedbacks/testimonials
 router.use("/analytics", analyticsRoutes); // POST /analytics/product-view (public+optional auth), GET /analytics/products, GET /analytics/products/:id/viewers (admin)
 
 export default router;

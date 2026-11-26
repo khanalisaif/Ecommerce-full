@@ -1,4 +1,4 @@
-import { LayoutDashboard, Package, ShoppingCart, Users, LogOut, X, Image, FolderTree, PanelTop, LayoutTemplate, FileText, GalleryHorizontal, Boxes, ExternalLink, ListFilter, Megaphone, BarChart2, Sparkles } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingCart, Users, LogOut, X, Image, FolderTree, PanelTop, LayoutTemplate, FileText, GalleryHorizontal, Boxes, ExternalLink, ListFilter, Megaphone, BarChart2, Sparkles, MessageSquare } from 'lucide-react'
 import { useAdminAuth } from '../../context/AdminAuthContext'
 import { useNavigate } from 'react-router-dom'
 import { useShop } from '../../context/ShopContext'
@@ -13,6 +13,7 @@ const navItems = [
   { id: 'category-filters', label: 'Category Filters', icon: ListFilter },
   { id: 'orders', label: 'Orders', icon: ShoppingCart },
   { id: 'offers-updates', label: 'Offers & Updates', icon: Megaphone },
+  { id: 'feedbacks', label: 'Feedbacks', icon: MessageSquare },
   { id: 'customers', label: 'Customers', icon: Users },
   { id: 'analytics', label: 'Analytics', icon: BarChart2 },
   { id: 'branding', label: 'Branding', icon: Image },

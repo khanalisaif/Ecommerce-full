@@ -31,6 +31,7 @@ export default function Hero2ProductCarousel({ settings }) {
   // with Item 0 (Bright as Day) on the left and Item 2 (Loss Herbal Tea) on the right.
   const [virtualIndex, setVirtualIndex] = useState(() => (items.length > 2 ? items.length + 1 : items.length))
   const [isTransitioning, setIsTransitioning] = useState(true)
+  const [isPaused, setIsPaused] = useState(false)
   const initializedRef = useRef(false)
 
   // Keep virtualIndex aligned if items are loaded asynchronously
@@ -89,6 +90,15 @@ export default function Hero2ProductCarousel({ settings }) {
       isSlidingRef.current = false
     }, 850)
   }
+
+  // 3-second automatic slide (auto rotate) with pause on hover
+  useEffect(() => {
+    if (isPaused || items.length <= 1) return
+    const interval = setInterval(() => {
+      handleNext()
+    }, 3000)
+    return () => clearInterval(interval)
+  }, [isPaused, items.length])
 
   // When transition ends, silently normalize virtualIndex within the middle set to loop infinitely
   const handleTransitionEnd = () => {
@@ -162,6 +172,8 @@ export default function Hero2ProductCarousel({ settings }) {
       style={{
         background: `linear-gradient(135deg, ${bgColor} 0%, ${bgGradientEnd || bgColor} 100%)`,
       }}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
       <div className="w-full max-w-[1720px] mx-auto px-2 sm:px-3 lg:px-4">
         
