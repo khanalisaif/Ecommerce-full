@@ -4,22 +4,21 @@ import ApiResponse from "../../utils/ApiResponse.js";
 import User from "../../models/user/User.model.js";
 import { generateUserToken } from "../../utils/generateToken.js";
 import { generateOtp, isOtpExpired } from "../../utils/otpUtil.js";
-import { sendOtpSms, TEMPLATES } from "../../utils/sendSms.js";
+// import { sendOtpSms, TEMPLATES } from "../../utils/sendSms.js"; // SMS disabled — email OTP only
 import { sendOtpEmail, sendPasswordResetLinkEmail, sendSecurityAlertEmail, formatDelhiDateTime } from "../../utils/sendEmail.js";
 import { generateResetToken, hashToken } from "../../utils/resetToken.js";
 import { getClientUrl } from "../../utils/urlHelper.js";
 import { generateUniqueReferralCode } from "../../utils/referralCode.js";
 
-// Helper: fire OTP over SMS + email in parallel, never block on SMS failure
-const dispatchOtp = async ({ mobileNumber, email }, otp, templateName, purposeLabel) => {
-  console.log(`📡 [OTP DISPATCH] Initiating OTP send for Mobile: ${mobileNumber}, Email: ${email}, Template: ${templateName}, Purpose: ${purposeLabel}`);
-  const results = await Promise.allSettled([
-    mobileNumber ? sendOtpSms(mobileNumber, templateName, otp) : Promise.resolve(false),
-    email ? sendOtpEmail(email, otp, purposeLabel) : Promise.resolve(false),
-  ]);
-  const smsRes = results[0]?.status === "fulfilled" ? results[0].value : `Failed: ${results[0]?.reason?.message}`;
-  const emailRes = results[1]?.status === "fulfilled" ? "Sent" : `Failed: ${results[1]?.reason?.message}`;
-  console.log(`📡 [OTP DISPATCH] Completed -> SMS: ${smsRes}, Email: ${emailRes}`);
+// Helper: fire OTP over email only (SMS disabled)
+const dispatchOtp = async ({ email }, otp, _templateName, purposeLabel) => {
+  console.log(`📡 [OTP DISPATCH] Sending OTP via email to: ${email}, Purpose: ${purposeLabel}`);
+  try {
+    await sendOtpEmail(email, otp, purposeLabel);
+    console.log(`📡 [OTP DISPATCH] ✅ Email OTP sent to ${email}`);
+  } catch (err) {
+    console.error(`📡 [OTP DISPATCH] ❌ Email OTP failed: ${err.message}`);
+  }
 };
 
 // @route POST /api/user/auth/signup
@@ -103,7 +102,7 @@ export const signup = asyncHandler(async (req, res) => {
     otp: { code: otp, expiresAt, purpose: "signup" },
   });
 
-  await dispatchOtp({ mobileNumber: cleanMobile, email: cleanEmail }, otp, TEMPLATES.SIGNUP, "Sign Up");
+  await dispatchOtp({ email: cleanEmail }, otp, "SignUp_OTP", "Sign Up");
 
   res
     .status(201)
@@ -126,7 +125,7 @@ export const resendSignupOtp = asyncHandler(async (req, res) => {
   user.otp = { code: otp, expiresAt, purpose: "signup" };
   await user.save();
 
-  await dispatchOtp({ mobileNumber: user.mobileNumber, email: user.email }, otp, TEMPLATES.SIGNUP, "Sign Up");
+  await dispatchOtp({ email: user.email }, otp, "SignUp_OTP", "Sign Up");
 
   res.status(200).json(new ApiResponse(200, { userId: user._id }, "OTP resent to your registered email and mobile"));
 });
@@ -240,7 +239,7 @@ export const requestOtpLogin = asyncHandler(async (req, res) => {
   user.otp = { code: otp, expiresAt, purpose: "login" };
   await user.save();
 
-  await dispatchOtp({ mobileNumber: user.mobileNumber, email: user.email }, otp, TEMPLATES.LOGIN, "Login");
+  await dispatchOtp({ email: user.email }, otp, "SignIn_OTP", "Login");
 
   res.status(200).json(new ApiResponse(200, { userId: user._id, email: user.email, mobileNumber: user.mobileNumber }, "OTP sent to your registered email and mobile"));
 });

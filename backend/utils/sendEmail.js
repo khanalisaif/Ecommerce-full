@@ -58,7 +58,7 @@ export const getDelhiYear = () => {
 };
 
 // ==============================================================
-// Legacy Nodemailer (Hidden/Commented as backup)
+// Legacy Nodemailer (Commented out — Microsoft Graph API only)
 // ==============================================================
 /*
 import nodemailer from "nodemailer";
@@ -173,7 +173,7 @@ export const sendGraphEmail = async (mailOptions) => {
 
   await client.api(`/users/${mailbox}/sendMail`).post({
     message,
-    saveToSentItems: "true",
+    saveToSentItems: true,
   });
 
   console.log(`📧 Zenpha Email sent to ${mailOptions.to} (${mailOptions.subject})`);
@@ -181,14 +181,14 @@ export const sendGraphEmail = async (mailOptions) => {
 };
 
 /**
- * Send email (Drop-in replacement for existing sendEmail)
+ * Send email via Microsoft Graph API only
  * @param {{to: string, subject: string, html: string, text?: string, attachments?: Array}} options
  */
 export const sendEmail = async ({ to, subject, html, text, attachments }) => {
   try {
     return await sendGraphEmail({ to, subject, html, text, attachments });
   } catch (err) {
-    console.error(`⚠️ Zenpha Email send failed to ${to}:`, err.message);
+    console.error(`⚠️ [Microsoft Graph] Email send failed to ${to}:`, err.message);
     if (process.env.NODE_ENV === "development") {
       console.log(`📧 [DEV] Email error handled in development for ${to}`);
       return { messageId: "dev-error-handled" };
