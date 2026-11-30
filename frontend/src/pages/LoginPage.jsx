@@ -7,16 +7,16 @@ import AuthFeaturesBar from '../components/AuthFeaturesBar'
 import { useShop } from '../context/ShopContext'
 import { useAuth } from '../context/AuthContext'
 import { useGoogleAuth } from '../hooks/useGoogleAuth'
-import { useFacebookAuth } from '../hooks/useFacebookAuth'
+// import { useFacebookAuth } from '../hooks/useFacebookAuth'
 
 export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const redirectPath = location.state?.from?.pathname || '/'
   const { showToast, siteAssets } = useShop()
-  const { login, requestOtpLogin, verifyOtpLogin, forgotPassword, googleLogin, facebookLogin } = useAuth()
+  const { login, requestOtpLogin, verifyOtpLogin, forgotPassword, googleLogin /*, facebookLogin */ } = useAuth()
   const { signIn: googleSignIn } = useGoogleAuth()
-  const { signIn: facebookSignIn } = useFacebookAuth()
+  // const { signIn: facebookSignIn } = useFacebookAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -140,19 +140,23 @@ export default function LoginPage() {
     }
   }
 
-  const handleSocialLogin = async (provider) => {
+  const handleSocialLogin = async (provider = 'Google') => {
     setSocialLoading(provider)
     clearErrors()
     try {
       if (provider === 'Google') {
         const accessToken = await googleSignIn()
         await googleLogin({ accessToken })
-      } else if (provider === 'Facebook') {
+      }
+      /*
+      // Facebook & Apple Social Logins (Commented out - kept for future use)
+      else if (provider === 'Facebook') {
         const accessToken = await facebookSignIn()
         await facebookLogin(accessToken)
       } else {
         throw new Error(`Sign in with ${provider} isn't set up yet.`)
       }
+      */
       showToast(`Successfully logged in with ${provider}!`, 'success')
       navigate(redirectPath, { replace: true })
     } catch (err) {
@@ -438,17 +442,17 @@ export default function LoginPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div>
                     <button
                       type="button"
                       onClick={() => handleSocialLogin('Google')}
                       disabled={!!socialLoading}
-                      className="flex items-center justify-center gap-1.5 py-2 border border-gray-200 rounded-lg hover:border-purple-400 transition-colors text-xs font-medium text-gray-700 disabled:opacity-50 cursor-pointer"
+                      className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 border border-gray-200 rounded-xl hover:border-purple-300 hover:bg-gray-50/80 transition-all text-xs sm:text-sm font-semibold text-gray-700 disabled:opacity-50 cursor-pointer shadow-xs active:scale-[0.99]"
                     >
                       {socialLoading === 'Google' ? (
-                        <Loader2 size={14} className="animate-spin" />
+                        <Loader2 size={16} className="animate-spin text-purple-600" />
                       ) : (
-                        <svg width="14" height="14" viewBox="0 0 48 48">
+                        <svg width="18" height="18" viewBox="0 0 48 48" className="flex-shrink-0">
                           <path
                             fill="#FFC107"
                             d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"
@@ -467,40 +471,45 @@ export default function LoginPage() {
                           />
                         </svg>
                       )}
-                      Google
+                      <span>Continue with Google</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleSocialLogin('Apple')}
-                      disabled={!!socialLoading}
-                      className="flex items-center justify-center gap-1.5 py-2 border border-gray-200 rounded-lg hover:border-purple-400 transition-colors text-xs font-medium text-gray-700 disabled:opacity-50 cursor-pointer"
-                    >
-                      {socialLoading === 'Apple' ? (
-                        <Loader2 size={14} className="animate-spin" />
-                      ) : (
-                        <svg width="12" height="14" viewBox="0 0 384 512" fill="currentColor">
-                          <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141 0 189.8 0 289.1c0 29.2 5.4 59.4 16.1 90.6 14.3 41.7 66 143.9 120 142.2 28.3-.7 48.3-20.1 85.1-20.1 35.7 0 54.3 20.1 85.8 20.1 54.4-.8 101.2-93.9 114.9-135.7-73.1-34.5-103.2-101.7-103.2-117.5zM256.4 89.4c30.2-35.9 27.5-68.6 26.6-80.4-26.7 1.5-57.6 18.3-75.4 39.3-19.6 22.5-31 50.2-28.6 79.6 27.9 2.2 53.5-12.4 77.4-38.5z" />
-                        </svg>
-                      )}
-                      Apple
-                    </button>
+                    {/* Apple & Facebook Social Logins (Commented out - preserved for future use) */}
+                    {/*
+                    <div className="grid grid-cols-2 gap-2 mt-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSocialLogin('Apple')}
+                        disabled={!!socialLoading}
+                        className="flex items-center justify-center gap-1.5 py-2 border border-gray-200 rounded-lg hover:border-purple-400 transition-colors text-xs font-medium text-gray-700 disabled:opacity-50 cursor-pointer"
+                      >
+                        {socialLoading === 'Apple' ? (
+                          <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                          <svg width="12" height="14" viewBox="0 0 384 512" fill="currentColor">
+                            <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141 0 189.8 0 289.1c0 29.2 5.4 59.4 16.1 90.6 14.3 41.7 66 143.9 120 142.2 28.3-.7 48.3-20.1 85.1-20.1 35.7 0 54.3 20.1 85.8 20.1 54.4-.8 101.2-93.9 114.9-135.7-73.1-34.5-103.2-101.7-103.2-117.5zM256.4 89.4c30.2-35.9 27.5-68.6 26.6-80.4-26.7 1.5-57.6 18.3-75.4 39.3-19.6 22.5-31 50.2-28.6 79.6 27.9 2.2 53.5-12.4 77.4-38.5z" />
+                          </svg>
+                        )}
+                        Apple
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleSocialLogin('Facebook')}
-                      disabled={!!socialLoading}
-                      className="flex items-center justify-center gap-1.5 py-2 border border-gray-200 rounded-lg hover:border-purple-400 transition-colors text-xs font-medium text-gray-700 disabled:opacity-50 cursor-pointer"
-                    >
-                      {socialLoading === 'Facebook' ? (
-                        <Loader2 size={14} className="animate-spin" />
-                      ) : (
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="#1877F2">
-                          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                        </svg>
-                      )}
-                      Facebook
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSocialLogin('Facebook')}
+                        disabled={!!socialLoading}
+                        className="flex items-center justify-center gap-1.5 py-2 border border-gray-200 rounded-lg hover:border-purple-400 transition-colors text-xs font-medium text-gray-700 disabled:opacity-50 cursor-pointer"
+                      >
+                        {socialLoading === 'Facebook' ? (
+                          <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="#1877F2">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                          </svg>
+                        )}
+                        Facebook
+                      </button>
+                    </div>
+                    */}
                   </div>
                 </>
               )}

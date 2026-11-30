@@ -435,8 +435,10 @@ export default function AddressPage() {
         <div className="max-w-[1400px] mx-auto px-4 flex items-center justify-center gap-2 text-sm text-gray-600 flex-wrap">
           <Phone size={16} className="text-gray-700" />
           <span className="font-bold text-gray-900">Need Help?</span>
-          <span>Call us at +91 98765 43210 or Email us at{' '}
-            <a href="mailto:support@heandshe.com" className="text-purple-600 hover:underline">support@heandshe.com</a>
+          <span>Call us at{' '}
+            <a href="tel:+919999838802" className="font-semibold text-gray-900 hover:text-purple-600 transition-colors">+91 99998 38802</a>
+            {' '}or Email us at{' '}
+            <a href="mailto:Info@Zenpha.in" className="text-purple-600 hover:underline">Info@Zenpha.in</a>
           </span>
         </div>
       </div>

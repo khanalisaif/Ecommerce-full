@@ -2,20 +2,17 @@
  * Delhivery API Utility — backend helper for all 9 Delhivery APIs
  * All credentials come from .env (DELHIVERY_TOKEN, DELHIVERY_BASE_URL, etc.)
  */
+import "dotenv/config";
 import axios from "axios";
 import qs from "qs";
 
-const TOKEN        = process.env.DELHIVERY_TOKEN;
-const BASE_URL     = process.env.DELHIVERY_BASE_URL    || "https://track.delhivery.com";
-const PICKUP_LOC   = process.env.DELHIVERY_PICKUP_LOCATION || "DIGIVAHAN";
-const ORIGIN_PIN   = process.env.DELHIVERY_ORIGIN_PINCODE  || "110092";
-
-if (!TOKEN) {
-  console.warn("⚠️  DELHIVERY_TOKEN not set — Delhivery APIs will fail at runtime");
-}
+const getToken     = () => process.env.DELHIVERY_TOKEN;
+const getBaseUrl   = () => process.env.DELHIVERY_BASE_URL    || "https://track.delhivery.com";
+const getPickupLoc = () => process.env.DELHIVERY_PICKUP_LOCATION || "C-3 T/F T/F New Delhi Milap Nagar Uttam Nagar East Metro, Najafgarh Road Pani Tanki , Delhi, Delhi ,India 110059";
+const getOriginPin = () => process.env.DELHIVERY_ORIGIN_PINCODE  || "110059";
 
 const hdrs = (ct = "application/json") => ({
-  Authorization: `Token ${TOKEN}`,
+  Authorization: `Token ${getToken()}`,
   "Content-Type": ct,
   Accept: "application/json",
 });
@@ -51,7 +48,7 @@ export async function createShipment(orderData) {
         shipping_mode:    orderData.shippingMode || "Surface",  // "Surface" | "Express"
       },
     ],
-    pickup_location: { name: PICKUP_LOC },
+    pickup_location: { name: getPickupLoc() },
   };
 
   const formData = qs.stringify({
@@ -60,9 +57,9 @@ export async function createShipment(orderData) {
   });
 
   const res = await axios.post(
-    `${BASE_URL}/api/cmu/create.json`,
+    `${getBaseUrl()}/api/cmu/create.json`,
     formData,
-    { headers: { Authorization: `Token ${TOKEN}`, "Content-Type": "application/x-www-form-urlencoded" } }
+    { headers: { Authorization: `Token ${getToken()}`, "Content-Type": "application/x-www-form-urlencoded" } }
   );
   return res.data;
 }
@@ -73,11 +70,11 @@ export async function createShipment(orderData) {
  */
 export async function schedulePickup({ pickupDate, pickupTime, packageCount }) {
   const res = await axios.post(
-    `${BASE_URL}/fm/request/new/`,
+    `${getBaseUrl()}/fm/request/new/`,
     {
       pickup_date:            pickupDate    || new Date().toISOString().slice(0, 10),
       pickup_time:            pickupTime    || "16:00:00",
-      pickup_location:        PICKUP_LOC,
+      pickup_location:        getPickupLoc(),
       expected_package_count: Number(packageCount || 1),
     },
     { headers: hdrs("application/json") }
@@ -91,9 +88,9 @@ export async function schedulePickup({ pickupDate, pickupTime, packageCount }) {
  * Returns packages[0].pdf_download_link
  */
 export async function generateLabel(waybill) {
-  const res = await axios.get(`${BASE_URL}/api/p/packing_slip`, {
+  const res = await axios.get(`${getBaseUrl()}/api/p/packing_slip`, {
     params: { wbns: waybill, pdf: true, pdf_size: "" },
-    headers: { Authorization: `Token ${TOKEN}`, Accept: "application/json" },
+    headers: { Authorization: `Token ${getToken()}`, Accept: "application/json" },
   });
   return res.data;
 }
@@ -104,7 +101,7 @@ export async function generateLabel(waybill) {
  */
 export async function cancelShipment(waybill) {
   const res = await axios.post(
-    `${BASE_URL}/api/p/edit`,
+    `${getBaseUrl()}/api/p/edit`,
     { waybill, cancellation: "true" },
     { headers: hdrs("application/json") }
   );
@@ -117,7 +114,7 @@ export async function cancelShipment(waybill) {
  */
 export async function trackPackage(waybill) {
   const res = await axios.get(
-    `${BASE_URL}/api/v1/packages/json/?waybill=${encodeURIComponent(waybill)}`,
+    `${getBaseUrl()}/api/v1/packages/json/?waybill=${encodeURIComponent(waybill)}`,
     { headers: hdrs("application/json") }
   );
   return res.data;
@@ -132,15 +129,15 @@ export async function getExpectedTAT({ destinationPin, mode = "S", pickupDateTim
   const pad = (n) => String(n).padStart(2, "0");
   const formatted = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-  const res = await axios.get(`${BASE_URL}/api/dc/expected_tat`, {
+  const res = await axios.get(`${getBaseUrl()}/api/dc/expected_tat`, {
     params: {
-      origin_pin:           ORIGIN_PIN,
+      origin_pin:           getOriginPin(),
       destination_pin:      destinationPin,
       mot:                  mode,
       pdt:                  "B2C",
       expected_pickup_date: pickupDateTime || formatted,
     },
-    headers: { Authorization: `Token ${TOKEN}` },
+    headers: { Authorization: `Token ${getToken()}` },
   });
   return res.data;
 }
@@ -150,18 +147,18 @@ export async function getExpectedTAT({ destinationPin, mode = "S", pickupDateTim
  * GET https://track.delhivery.com/api/kinko/v1/invoice/charges/.json
  */
 export async function getShippingCharges({ destinationPin, weightGrams, paymentType = "Prepaid", mode = "S", l = 10, b = 10, h = 5 }) {
-  const res = await axios.get(`${BASE_URL}/api/kinko/v1/invoice/charges/.json`, {
+  const res = await axios.get(`${getBaseUrl()}/api/kinko/v1/invoice/charges/.json`, {
     params: {
       md:         mode,
       cgm:        Number(weightGrams || 50),
-      o_pin:      ORIGIN_PIN,
+      o_pin:      getOriginPin(),
       d_pin:      destinationPin,
       ss:         "Delivered",
       pt:         paymentType,
       l, b, h,
       ipkg_type:  "flyer",
     },
-    headers: { Authorization: `Token ${TOKEN}` },
+    headers: { Authorization: `Token ${getToken()}` },
   });
   return res.data;
 }
@@ -171,9 +168,9 @@ export async function getShippingCharges({ destinationPin, weightGrams, paymentT
  * GET https://track.delhivery.com/c/api/pin-codes/json/
  */
 export async function checkPincodeServiceability(pincode) {
-  const res = await axios.get(`${BASE_URL}/c/api/pin-codes/json/`, {
+  const res = await axios.get(`${getBaseUrl()}/c/api/pin-codes/json/`, {
     params: { filter_codes: pincode },
-    headers: { Authorization: `Token ${TOKEN}` },
+    headers: { Authorization: `Token ${getToken()}` },
   });
   return res.data;
 }
@@ -184,17 +181,17 @@ export async function checkPincodeServiceability(pincode) {
  */
 export async function createWarehouse(warehouseData) {
   const res = await axios.post(
-    `${BASE_URL}/api/backend/clientwarehouse/create/`,
+    `${getBaseUrl()}/api/backend/clientwarehouse/create/`,
     {
-      name:           warehouseData.name    || PICKUP_LOC,
+      name:           warehouseData.name    || getPickupLoc(),
       email:          warehouseData.email   || "",
       phone:          warehouseData.phone   || "",
       address:        warehouseData.address || "",
       city:           warehouseData.city    || "",
-      pin:            warehouseData.pin     || ORIGIN_PIN,
+      pin:            warehouseData.pin     || getOriginPin(),
       country:        "India",
       return_address: warehouseData.returnAddress || warehouseData.address || "",
-      return_pin:     warehouseData.pin     || ORIGIN_PIN,
+      return_pin:     warehouseData.pin     || getOriginPin(),
       return_city:    warehouseData.city    || "",
       return_state:   warehouseData.state   || "",
       return_country: "India",

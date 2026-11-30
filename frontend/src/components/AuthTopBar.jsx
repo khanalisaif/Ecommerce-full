@@ -24,7 +24,9 @@ export default function AuthTopBar() {
             <Headphones size={16} className="text-gray-400" />
             <div className="leading-tight">
               <p className="text-[10px] text-gray-400">Need Help?</p>
-              <p className="text-xs font-semibold text-gray-800">+91 00000 00000</p>
+              <a href="tel:+919999838802" className="text-xs font-semibold text-gray-800 hover:text-purple-600 transition-colors">
+                +91 99998 38802
+              </a>
             </div>
           </div>
         </div>
