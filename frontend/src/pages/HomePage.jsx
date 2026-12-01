@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import HeroProductBanner from '../components/HeroProductBanner'
-import NewHero from '../components/NewHero'
+import NewHero, { CertificationTicker } from '../components/NewHero'
 import NewHeroCircles from '../components/NewHeroCircles'
 import Hero2GallerySlider from '../components/Hero2GallerySlider'
 import Hero2ProductCarousel from '../components/Hero2ProductCarousel'
@@ -160,22 +160,104 @@ export default function HomePage() {
 
       <main className="w-full max-w-[1720px] mx-auto px-2 sm:px-3 lg:px-4">
 
-        {/* ── New Hero Section (with Banner & Certificates Marquee Ticker) ── */}
+        {/* ── New Hero Section (Banner Typography & Content) ── */}
         <NewHero settings={hero2Settings} />
 
-        {/* ── Circular Products Showcase Strip (Directly below certificates ticker) ── */}
-        <NewHeroCircles settings={hero2Settings} />
+        {/* ── Best Sellers (Directly below Hero Banner) ── */}
+        {isBestSellersVisible && (
+          <div className="mt-10 px-3 sm:px-4 lg:px-4">
+            <div className="flex justify-between items-center mb-5">
+              <h2 className="text-xl md:text-2xl font-black text-gray-900">Best Sellers</h2>
+              <button
+                onClick={() => {
+                  window.scrollTo({ top: 0, behavior: 'instant' })
+                  navigate(`/category/Best-Sellers`)
+                }}
+                className="text-purple-600 font-bold text-sm flex items-center gap-1 hover:underline"
+              >
+                View All <span>→</span>
+              </button>
+            </div>
 
-        {/* ── Hero Product Banner (Shown here when Best Sellers is NOT visible) ── */}
-        {isHeroProductVisible && !isBestSellersVisible && (
-          <HeroProductBanner
-            product={activeHeroProduct}
-            onAddToCart={handleAddToCart}
-            onBuyNow={handleBuyNow}
-            isWishlisted={isWishlisted}
-            onToggleWishlist={toggleWishlist}
-          />
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+              {bestSellers.map((product) => (
+                <div
+                  key={product.id}
+                  onClick={() => {
+                    window.scrollTo({ top: 0, behavior: 'instant' })
+                    navigate(`/product/${product.id}`)
+                  }}
+                  className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                >
+                  {/* Image */}
+                  <div className="relative aspect-square w-full bg-white overflow-hidden">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                    />
+                    {product.badge && (
+                      <span className={`absolute top-2 left-2 text-white text-[9px] font-bold px-2 py-0.5 rounded-full z-10 ${product.badge === 'Bestseller' ? 'bg-orange-500' :
+                        product.badge === 'Popular' ? 'bg-pink-500' :
+                          product.badge === 'New' ? 'bg-green-500' : 'bg-purple-500'
+                        }`}>
+                        {product.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Info */}
+                  <div className="p-3.5">
+                    <p className="text-gray-500 text-[11px] font-bold mb-0.5 uppercase tracking-wide">{product.category}</p>
+                    <h3 className="text-gray-900 font-bold text-[14px] mb-1.5 line-clamp-1">{product.name}</h3>
+
+                    {/* Stars */}
+                    <div className="flex items-center gap-1 mb-2">
+                      <div className="flex text-yellow-400 text-[13px]">
+                        {'★'.repeat(Math.floor(product.rating))}
+                      </div>
+                      <span className="text-gray-500 text-[11px] font-medium">({product.reviews.toLocaleString()})</span>
+                    </div>
+
+                    {/* Price */}
+                    <div className="flex items-center gap-2 mb-3 flex-wrap">
+                      <span className="text-gray-900 font-black text-[15px]">₹{product.price.toLocaleString()}</span>
+                      <span className="text-gray-400 line-through text-[12px]">₹{product.originalPrice.toLocaleString()}</span>
+                      <span className="text-red-500 text-[11px] font-bold">{product.discount}</span>
+                    </div>
+
+                    <button
+                      onClick={(e) => handleAddToCart(e, product)}
+                      className="w-full bg-purple-600 hover:bg-purple-700 text-white text-[12px] font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <ShoppingBag size={14} /> Add to Cart
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
+
+        {/* ── Hero Product Banner (Directly below Best Sellers) ── */}
+        {isHeroProductVisible && (
+          <div className={isBestSellersVisible ? 'mt-8' : ''}>
+            <HeroProductBanner
+              product={activeHeroProduct}
+              onAddToCart={handleAddToCart}
+              onBuyNow={handleBuyNow}
+              isWishlisted={isWishlisted}
+              onToggleWishlist={toggleWishlist}
+            />
+          </div>
+        )}
+
+        {/* ── Continuous Certification Ticker (Directly below Hero Product) ── */}
+        <CertificationTicker settings={hero2Settings} />
+
+        {/* ── Circular Products Showcase Strip ── */}
+        <NewHeroCircles settings={hero2Settings} />
 
         {/* ── Everyday Wellness Floating Gallery Slider (Right to left slow marquee with hover elevation) ── */}
         <Hero2GallerySlider settings={hero2Settings} />
@@ -364,96 +446,6 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
-          </div>
-        )}
-
-        {/* ── Best Sellers (Ashwagandha Gummies, Herbal Teas, etc.) ────────────────────────────────── */}
-        {isBestSellersVisible && (
-          <div className="mt-12 px-3 sm:px-4 lg:px-4">
-            <div className="flex justify-between items-center mb-5">
-              <h2 className="text-xl md:text-2xl font-black text-gray-900">Best Sellers</h2>
-              <button
-                onClick={() => {
-                  window.scrollTo({ top: 0, behavior: 'instant' })
-                  navigate(`/category/Best-Sellers`)
-                }}
-                className="text-purple-600 font-bold text-sm flex items-center gap-1 hover:underline"
-              >
-                View All <span>→</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-              {bestSellers.map((product) => (
-                <div
-                  key={product.id}
-                  onClick={() => {
-                    window.scrollTo({ top: 0, behavior: 'instant' })
-                    navigate(`/product/${product.id}`)
-                  }}
-                  className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-                >
-                  {/* Image */}
-                  <div className="relative aspect-square w-full bg-white overflow-hidden">
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                    />
-                    {product.badge && (
-                      <span className={`absolute top-2 left-2 text-white text-[9px] font-bold px-2 py-0.5 rounded-full z-10 ${product.badge === 'Bestseller' ? 'bg-orange-500' :
-                        product.badge === 'Popular' ? 'bg-pink-500' :
-                          product.badge === 'New' ? 'bg-green-500' : 'bg-purple-500'
-                        }`}>
-                        {product.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Info */}
-                  <div className="p-3.5">
-                    <p className="text-gray-500 text-[11px] font-bold mb-0.5 uppercase tracking-wide">{product.category}</p>
-                    <h3 className="text-gray-900 font-bold text-[14px] mb-1.5 line-clamp-1">{product.name}</h3>
-
-                    {/* Stars */}
-                    <div className="flex items-center gap-1 mb-2">
-                      <div className="flex text-yellow-400 text-[13px]">
-                        {'★'.repeat(Math.floor(product.rating))}
-                      </div>
-                      <span className="text-gray-500 text-[11px] font-medium">({product.reviews.toLocaleString()})</span>
-                    </div>
-
-                    {/* Price */}
-                    <div className="flex items-center gap-2 mb-3 flex-wrap">
-                      <span className="text-gray-900 font-black text-[15px]">₹{product.price.toLocaleString()}</span>
-                      <span className="text-gray-400 line-through text-[12px]">₹{product.originalPrice.toLocaleString()}</span>
-                      <span className="text-red-500 text-[11px] font-bold">{product.discount}</span>
-                    </div>
-
-                    <button
-                      onClick={(e) => handleAddToCart(e, product)}
-                      className="w-full bg-purple-600 hover:bg-purple-700 text-white text-[12px] font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
-                    >
-                      <ShoppingBag size={14} /> Add to Cart
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ── Hero Product Banner (Placed directly BELOW Best Sellers when Best Sellers is shown) ── */}
-        {isHeroProductVisible && isBestSellersVisible && (
-          <div className="mt-8">
-            <HeroProductBanner
-              product={activeHeroProduct}
-              onAddToCart={handleAddToCart}
-              onBuyNow={handleBuyNow}
-              isWishlisted={isWishlisted}
-              onToggleWishlist={toggleWishlist}
-            />
           </div>
         )}
 

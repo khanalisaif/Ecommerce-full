@@ -11,6 +11,7 @@ import { DEFAULT_HERO2_SETTINGS } from '../../../data/homepageStore'
 import HeroProductSelectModal from '../HeroProductSelectModal'
 
 const MAX_MB = 2
+const BG_MAX_MB = 5
 
 const ICON_OPTIONS = [
   { value: 'Halal', label: 'Halal (حلال)' },
@@ -45,6 +46,92 @@ function ColorPickerInput({ label, value, onChange, fallback = '#fce4ec', classN
           placeholder="#FFFFFF"
           className="w-full min-w-0 px-2 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-mono uppercase text-gray-700 focus:outline-none focus:border-pink-500"
         />
+      </div>
+    </div>
+  )
+}
+
+function BgImageUploadControl({
+  id,
+  label,
+  image,
+  fit = 'fill',
+  startColor = '#fce4ec',
+  endColor = '#fed7e2',
+  onUpload,
+  onClear,
+  onFitChange,
+}) {
+  return (
+    <div className="pt-2.5 border-t border-gray-200/70 space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-gray-700 font-bold text-[11px] sm:text-xs">{label}</label>
+        {image && (
+          <button
+            type="button"
+            onClick={onClear}
+            className="text-[11px] text-red-600 hover:text-red-700 font-bold flex items-center gap-1 cursor-pointer"
+          >
+            <Trash2 size={12} /> Remove BG Image
+          </button>
+        )}
+      </div>
+
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div
+          className="relative w-full sm:w-36 h-20 rounded-xl border border-gray-200 overflow-hidden shrink-0 flex items-center justify-center"
+          style={{
+            background: `linear-gradient(135deg, ${startColor} 0%, ${endColor || startColor} 100%)`,
+          }}
+        >
+          {image ? (
+            <img
+              src={image}
+              alt=""
+              className="w-full h-full"
+              style={{ objectFit: fit || 'fill', objectPosition: 'center' }}
+            />
+          ) : (
+            <span className="text-[10px] font-semibold text-gray-500 px-2 text-center">
+              Color Only (No BG Image)
+            </span>
+          )}
+        </div>
+
+        <div className="flex-1 space-y-2 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <label
+              htmlFor={id}
+              className="px-3 py-1.5 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 text-xs font-bold transition-colors cursor-pointer border border-pink-200 inline-flex items-center gap-1.5"
+            >
+              <UploadCloud size={14} /> {image ? 'Change BG Image' : 'Upload BG Image'}
+            </label>
+            <input
+              id={id}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                onUpload(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+
+            <select
+              value={fit || 'fill'}
+              onChange={(e) => onFitChange(e.target.value)}
+              className="px-2.5 py-1.5 border border-gray-300 rounded-lg text-[11px] font-semibold bg-white text-gray-700 focus:outline-none focus:border-pink-500"
+              title="Background image fit mode"
+            >
+              <option value="fill">Exact Banner Fit (No Crop)</option>
+              <option value="contain">Keep Ratio (No Crop)</option>
+              <option value="cover">Cover Banner</option>
+            </select>
+          </div>
+          <p className="text-[10px] text-gray-400">
+            JPG/PNG/WEBP under {BG_MAX_MB}MB. Works alongside start/end colors and stays fitted without cutting on any screen size.
+          </p>
+        </div>
       </div>
     </div>
   )
@@ -133,6 +220,26 @@ export default function Hero2Tab() {
       showToast('Image uploaded successfully')
     } catch {
       setError('Failed to process image')
+    }
+  }
+
+  const handleBgImageUpload = async (fieldKey, file) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setError('Please select an image file (PNG, JPG, WEBP)')
+      return
+    }
+    if (file.size > BG_MAX_MB * 1024 * 1024) {
+      setError(`Background image must be under ${BG_MAX_MB}MB`)
+      return
+    }
+    setError('')
+    try {
+      const compressed = await compressImageFile(file, { maxDim: 1920, quality: 0.88 })
+      handleFieldChange(fieldKey, compressed)
+      showToast('Background image uploaded successfully')
+    } catch {
+      setError('Failed to process background image')
     }
   }
 
@@ -497,7 +604,16 @@ export default function Hero2Tab() {
             background: `linear-gradient(135deg, ${form.bgColor || '#fce4ec'} 0%, ${form.bgGradientEnd || '#fed7e2'} 100%)`,
           }}
         >
-          <div className="flex-1 text-center md:text-left">
+          {form.bgImage && (
+            <img
+              src={form.bgImage}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
+              style={{ objectFit: form.bgImageFit || 'fill', objectPosition: 'center' }}
+            />
+          )}
+          <div className="relative z-10 flex-1 text-center md:text-left">
             {form.tagline && (
               <p
                 className="text-[10px] font-black tracking-widest uppercase mb-1"
@@ -551,7 +667,7 @@ export default function Hero2Tab() {
             </button>
           </div>
 
-          <div className="w-full md:w-64 h-48 flex items-center justify-center">
+          <div className="relative z-10 w-full md:w-64 h-48 flex items-center justify-center">
             {form.image && (
               <img
                 src={form.image}
@@ -845,6 +961,18 @@ export default function Hero2Tab() {
               />
             </div>
 
+            <BgImageUploadControl
+              id="hero2-banner-bg-image"
+              label="Banner Background Image (Optional — overlays Banner Colors)"
+              image={form.bgImage}
+              fit={form.bgImageFit}
+              startColor={form.bgColor || '#fce4ec'}
+              endColor={form.bgGradientEnd || '#fed7e2'}
+              onUpload={(file) => handleBgImageUpload('bgImage', file)}
+              onClear={() => handleFieldChange('bgImage', '')}
+              onFitChange={(val) => handleFieldChange('bgImageFit', val)}
+            />
+
             {/* Visibility Toggles */}
             <div className="pt-2 border-t border-gray-100 space-y-2.5">
               <label className="flex items-center justify-between cursor-pointer p-2 rounded-xl hover:bg-gray-50 transition-colors">
@@ -928,7 +1056,7 @@ export default function Hero2Tab() {
               <label className="flex items-center justify-between cursor-pointer p-2 rounded-xl hover:bg-gray-50 transition-colors">
                 <div>
                   <span className="font-bold text-xs text-gray-800 block">Show Hero Product Banner</span>
-                  <span className="text-[11px] text-gray-400">Spotlight product banner shown directly above Feature Banner or below Best Sellers</span>
+                  <span className="text-[11px] text-gray-400">Spotlight product banner shown directly below Best Sellers (above Certification Ticker)</span>
                 </div>
                 <input
                   type="checkbox"
@@ -963,7 +1091,7 @@ export default function Hero2Tab() {
               <Sliders size={16} className="text-pink-600 shrink-0" /> Continuous Certification Ticker (Right to Left)
             </h3>
             <p className="text-[11px] text-gray-400 mt-0.5">
-              These items continuously scroll right-to-left under the banner. Upload transparent PNG or JPG badges (under 2MB, clear background recommended).
+              These items continuously scroll right-to-left below the Hero Product banner. Upload transparent PNG or JPG badges (under 2MB, clear background recommended).
             </p>
           </div>
           <button
@@ -1268,22 +1396,36 @@ export default function Hero2Tab() {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-gray-200/80">
-            <span className="block text-gray-700 font-bold text-xs mb-2">Slider Background Colors</span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <ColorPickerInput
-                label="Slider Start Color"
-                value={form.galleryBgColor}
-                onChange={(val) => handleFieldChange('galleryBgColor', val)}
-                fallback="#fce4ec"
-              />
-              <ColorPickerInput
-                label="Slider End Color"
-                value={form.galleryBgGradientEnd}
-                onChange={(val) => handleFieldChange('galleryBgGradientEnd', val)}
-                fallback="#fed7e2"
-              />
+          <div className="pt-2 border-t border-gray-200/80 space-y-3">
+            <div>
+              <span className="block text-gray-700 font-bold text-xs mb-2">Slider Background Colors & Image</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <ColorPickerInput
+                  label="Slider Start Color"
+                  value={form.galleryBgColor}
+                  onChange={(val) => handleFieldChange('galleryBgColor', val)}
+                  fallback="#fce4ec"
+                />
+                <ColorPickerInput
+                  label="Slider End Color"
+                  value={form.galleryBgGradientEnd}
+                  onChange={(val) => handleFieldChange('galleryBgGradientEnd', val)}
+                  fallback="#fed7e2"
+                />
+              </div>
             </div>
+
+            <BgImageUploadControl
+              id="wellness-slider-bg-image"
+              label="Slider Background Image (Optional — fits banner without cropping)"
+              image={form.galleryBgImage}
+              fit={form.galleryBgImageFit}
+              startColor={form.galleryBgColor || '#fce4ec'}
+              endColor={form.galleryBgGradientEnd || '#fed7e2'}
+              onUpload={(file) => handleBgImageUpload('galleryBgImage', file)}
+              onClear={() => handleFieldChange('galleryBgImage', '')}
+              onFitChange={(val) => handleFieldChange('galleryBgImageFit', val)}
+            />
           </div>
         </div>
 

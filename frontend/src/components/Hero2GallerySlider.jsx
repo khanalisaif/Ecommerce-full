@@ -27,6 +27,8 @@ export default function Hero2GallerySlider({ settings }) {
   const cards = settings.galleryCards || []
   const bgColor = settings.galleryBgColor || '#fce4ec'
   const bgGradientEnd = settings.galleryBgGradientEnd || bgColor
+  const bgImage = settings.galleryBgImage || ''
+  const bgImageFit = settings.galleryBgImageFit || 'fill'
 
   if (cards.length === 0) return null
 
@@ -45,8 +47,19 @@ export default function Hero2GallerySlider({ settings }) {
         background: `linear-gradient(135deg, ${bgColor} 0%, ${bgGradientEnd || bgColor} 100%)`,
       }}
     >
+      {/* Optional slider background image — fits slider banner without cropping */}
+      {bgImage && (
+        <img
+          src={bgImage}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
+          style={{ objectFit: bgImageFit || 'fill', objectPosition: 'center' }}
+        />
+      )}
+
       {/* ── Section Title ─────────────────────────────────────── */}
-      <div className="w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-4 text-center mb-6 sm:mb-10">
+      <div className="relative z-10 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-4 text-center mb-6 sm:mb-10">
         <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
           <span style={{ color: settings.galleryTitleColor || '#111827' }}>{title} </span>
           <span
@@ -59,7 +72,7 @@ export default function Hero2GallerySlider({ settings }) {
       </div>
 
       {/* ── Infinite Slow Scrolling Circular Arc Marquee Track ─────────── */}
-      <div className="wellness-marquee-container relative w-full overflow-hidden py-14 sm:py-18 md:py-22">
+      <div className="wellness-marquee-container relative z-10 w-full overflow-hidden py-14 sm:py-18 md:py-22">
         <div className="wellness-marquee-track flex items-center gap-5 sm:gap-7 md:gap-9 shrink-0">
           {duplicatedCards.map((card, idx) => {
             const arc = ARC_STYLES[idx % ARC_STYLES.length]

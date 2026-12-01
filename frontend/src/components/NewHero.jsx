@@ -52,6 +52,78 @@ function CertIcon({ type, image }) {
   }
 }
 
+export function CertificationTicker({ settings }) {
+  if (!settings || settings.enabled === false) return null
+
+  const { tickerBgColor = '#d81b60', tickerItems = [] } = settings
+  if (!Array.isArray(tickerItems) || tickerItems.length === 0) return null
+
+  return (
+    <div className="w-full mx-auto px-3 sm:px-4 lg:px-4 mt-6 sm:mt-8">
+      {/* ── Scrolling Certifications Ticker Strip (Right to Left Marquee) ── */}
+      <div
+        className="relative w-full rounded-2xl md:rounded-3xl lg:rounded-[32px] overflow-hidden shadow-md py-5 sm:py-6 md:py-7"
+        style={{ backgroundColor: tickerBgColor || '#d81b60' }}
+      >
+        {/* Subtle edge fade overlays matching dynamic tickerBgColor */}
+        <div
+          className="absolute left-0 top-0 bottom-0 w-12 sm:w-24 z-10 pointer-events-none"
+          style={{
+            background: `linear-gradient(to right, ${tickerBgColor || '#d81b60'} 0%, transparent 100%)`,
+          }}
+        />
+        <div
+          className="absolute right-0 top-0 bottom-0 w-12 sm:w-24 z-10 pointer-events-none"
+          style={{
+            background: `linear-gradient(to left, ${tickerBgColor || '#d81b60'} 0%, transparent 100%)`,
+          }}
+        />
+
+        {/* Marquee Track: duplicated seamlessly for 100% infinite continuous loop */}
+        <div className="marquee-wrapper flex overflow-hidden select-none">
+          {[0, 1, 2].map((copyIdx) => (
+            <div
+              key={copyIdx}
+              className="marquee-track flex items-center gap-10 sm:gap-14 shrink-0 animate-marquee"
+              aria-hidden={copyIdx > 0 || undefined}
+            >
+              {tickerItems.map((item, idx) => (
+                <div key={`${copyIdx}-${idx}`} className="flex items-center gap-3 sm:gap-4 text-white whitespace-nowrap">
+                  <CertIcon type={item.icon || item.text} image={item.image} />
+                  {item.text && (
+                    <span className="font-extrabold text-sm sm:text-base md:text-lg tracking-wide">
+                      {item.text}
+                    </span>
+                  )}
+                  <span className="text-white/40 text-base sm:text-lg ml-6 sm:ml-10">•</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Global CSS for seamless infinite marquee animation */}
+      <style>{`
+        @keyframes marqueeLoop {
+          0% {
+            transform: translateX(0%);
+          }
+          100% {
+            transform: translateX(-100%);
+          }
+        }
+        .animate-marquee {
+          animation: marqueeLoop 24s linear infinite;
+        }
+        .marquee-wrapper:hover .animate-marquee {
+          animation-play-state: paused;
+        }
+      `}</style>
+    </div>
+  )
+}
+
 export default function NewHero({ settings }) {
   const navigate = useNavigate()
 
@@ -75,15 +147,14 @@ export default function NewHero({ settings }) {
     buttonBgGradientEnd = '#f43f5e',
     buttonLink = '/category/Best-Sellers',
     image = '',
+    bgImage = '',
+    bgImageFit = 'fill',
     bgColor = '#fce4ec',
     bgGradientEnd = '#fed7e2',
-    tickerBgColor = '#d81b60',
-    tickerItems = [],
   } = settings || {}
 
-  const hasBannerContent = Boolean(title || titleHighlight || description || image)
-  const hasTickerContent = Array.isArray(tickerItems) && tickerItems.length > 0
-  if (!hasBannerContent && !hasTickerContent) return null
+  const hasBannerContent = Boolean(title || titleHighlight || description || image || bgImage)
+  if (!hasBannerContent) return null
 
   const handleButtonClick = (e) => {
     e.stopPropagation()
@@ -96,13 +167,24 @@ export default function NewHero({ settings }) {
       {/* ── Main Banner Box ──────────────────────────────────── */}
       {hasBannerContent && (
         <div
-          className="relative rounded-3xl sm:rounded-[36px] overflow-hidden shadow-sm border border-pink-100 flex flex-col md:flex-row items-stretch"
+          className="relative rounded-3xl sm:rounded-[36px] overflow-hidden shadow-sm border border-pink-100 flex flex-col md:flex-row items-stretch min-h-[260px] sm:min-h-[320px] md:min-h-[380px] lg:min-h-[440px]"
           style={{
             background: `linear-gradient(135deg, ${bgColor} 0%, ${bgGradientEnd || bgColor} 100%)`,
           }}
         >
-          {/* Subtle background glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-pink-300/20 blur-3xl pointer-events-none" />
+          {/* Optional background image — scales to exact banner bounds without cropping */}
+          {bgImage ? (
+            <img
+              src={bgImage}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
+              style={{ objectFit: bgImageFit || 'fill', objectPosition: 'center' }}
+            />
+          ) : (
+            /* Subtle background glow */
+            <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-pink-300/20 blur-3xl pointer-events-none" />
+          )}
 
           {/* ── Text Content (Desktop Left / Mobile Bottom) ────── */}
           <div className="relative z-10 flex-1 p-6 sm:p-8 md:p-12 lg:p-16 flex flex-col justify-center order-2 md:order-1 text-center md:text-left">
@@ -172,7 +254,7 @@ export default function NewHero({ settings }) {
           </div>
 
           {/* ── Product Mockup Image (Desktop Right / Mobile Top: takes ~half view) ── */}
-          <div className="relative flex-1 order-1 md:order-2 flex items-center justify-center p-4 sm:p-6 md:p-8 min-h-[260px] sm:min-h-[320px] md:min-h-[380px] lg:min-h-[440px]">
+          <div className="relative z-10 flex-1 order-1 md:order-2 flex items-center justify-center p-4 sm:p-6 md:p-8 min-h-[260px] sm:min-h-[320px] md:min-h-[380px] lg:min-h-[440px]">
             {image && (
               <img
                 src={image}
@@ -183,93 +265,6 @@ export default function NewHero({ settings }) {
           </div>
         </div>
       )}
-
-      {/* ── Scrolling Certifications Ticker Strip (Right to Left Marquee) ── */}
-      {tickerItems && tickerItems.length > 0 && (
-        <div
-          className="relative w-full rounded-2xl md:rounded-3xl lg:rounded-[32px] overflow-hidden mt-3 shadow-md py-5 sm:py-6 md:py-7"
-          style={{ backgroundColor: tickerBgColor || '#d81b60' }}
-        >
-          {/* Subtle edge fade overlays matching dynamic tickerBgColor */}
-          <div
-            className="absolute left-0 top-0 bottom-0 w-12 sm:w-24 z-10 pointer-events-none"
-            style={{
-              background: `linear-gradient(to right, ${tickerBgColor || '#d81b60'} 0%, transparent 100%)`,
-            }}
-          />
-          <div
-            className="absolute right-0 top-0 bottom-0 w-12 sm:w-24 z-10 pointer-events-none"
-            style={{
-              background: `linear-gradient(to left, ${tickerBgColor || '#d81b60'} 0%, transparent 100%)`,
-            }}
-          />
-
-          {/* Marquee Track: duplicated seamlessly for 100% infinite continuous loop */}
-          <div className="marquee-wrapper flex overflow-hidden select-none">
-            <div className="marquee-track flex items-center gap-10 sm:gap-14 shrink-0 animate-marquee">
-              {tickerItems.map((item, idx) => (
-                <div key={idx} className="flex items-center gap-3 sm:gap-4 text-white whitespace-nowrap">
-                  <CertIcon type={item.icon || item.text} image={item.image} />
-                  {item.text && (
-                    <span className="font-extrabold text-sm sm:text-base md:text-lg tracking-wide">
-                      {item.text}
-                    </span>
-                  )}
-                  <span className="text-white/40 text-base sm:text-lg ml-6 sm:ml-10">•</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Duplicate set for seamless continuous loop */}
-            <div className="marquee-track flex items-center gap-10 sm:gap-14 shrink-0 animate-marquee" aria-hidden="true">
-              {tickerItems.map((item, idx) => (
-                <div key={`dup-${idx}`} className="flex items-center gap-3 sm:gap-4 text-white whitespace-nowrap">
-                  <CertIcon type={item.icon || item.text} image={item.image} />
-                  {item.text && (
-                    <span className="font-extrabold text-sm sm:text-base md:text-lg tracking-wide">
-                      {item.text}
-                    </span>
-                  )}
-                  <span className="text-white/40 text-base sm:text-lg ml-6 sm:ml-10">•</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Triplicate for ultra-wide screens */}
-            <div className="marquee-track flex items-center gap-10 sm:gap-14 shrink-0 animate-marquee" aria-hidden="true">
-              {tickerItems.map((item, idx) => (
-                <div key={`trip-${idx}`} className="flex items-center gap-3 sm:gap-4 text-white whitespace-nowrap">
-                  <CertIcon type={item.icon || item.text} image={item.image} />
-                  {item.text && (
-                    <span className="font-extrabold text-sm sm:text-base md:text-lg tracking-wide">
-                      {item.text}
-                    </span>
-                  )}
-                  <span className="text-white/40 text-base sm:text-lg ml-6 sm:ml-10">•</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Global CSS for seamless infinite marquee animation */}
-      <style>{`
-        @keyframes marqueeLoop {
-          0% {
-            transform: translateX(0%);
-          }
-          100% {
-            transform: translateX(-100%);
-          }
-        }
-        .animate-marquee {
-          animation: marqueeLoop 24s linear infinite;
-        }
-        .marquee-wrapper:hover .animate-marquee {
-          animation-play-state: paused;
-        }
-      `}</style>
     </div>
   )
 }
