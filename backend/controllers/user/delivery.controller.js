@@ -7,7 +7,7 @@ import ApiResponse from "../../utils/ApiResponse.js";
 const getDelhiveryToken = () => process.env.DELHIVERY_TOKEN;
 const getDelhiveryBaseUrl = () => process.env.DELHIVERY_BASE_URL || "https://track.delhivery.com";
 const getDelhiveryOriginPin = () => process.env.DELHIVERY_ORIGIN_PINCODE || "110059";
-const getDelhiveryPickupLoc = () => process.env.DELHIVERY_PICKUP_LOCATION || "C-3 T/F T/F New Delhi Milap Nagar Uttam Nagar East Metro, Najafgarh Road Pani Tanki , Delhi, Delhi ,India 110059";
+const getDelhiveryPickupLoc = () => process.env.DELHIVERY_PICKUP_LOCATION || "MAHI ENTERPRISES 4 B2C";
 
 const delhiveryHeaders = () => ({
   Authorization: `Token ${getDelhiveryToken()}`,

@@ -8,7 +8,7 @@ import qs from "qs";
 
 const getToken     = () => process.env.DELHIVERY_TOKEN;
 const getBaseUrl   = () => process.env.DELHIVERY_BASE_URL    || "https://track.delhivery.com";
-const getPickupLoc = () => process.env.DELHIVERY_PICKUP_LOCATION || "C-3 T/F T/F New Delhi Milap Nagar Uttam Nagar East Metro, Najafgarh Road Pani Tanki , Delhi, Delhi ,India 110059";
+const getPickupLoc = () => process.env.DELHIVERY_PICKUP_LOCATION || "MAHI ENTERPRISES 4 B2C";
 const getOriginPin = () => process.env.DELHIVERY_ORIGIN_PINCODE  || "110059";
 
 const hdrs = (ct = "application/json") => ({

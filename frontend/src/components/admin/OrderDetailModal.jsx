@@ -284,7 +284,7 @@ function DelhiveryPanel({ order }) {
           <div>
             <span className="text-[10px] text-gray-400 font-medium block">Pickup Warehouse</span>
             <span className="font-medium text-gray-700">
-              {rateEstimate?.pickupLocation || 'DIGIVAHAN'} ({rateEstimate?.originPincode || '110092'})
+              {rateEstimate?.pickupLocation || 'MAHI ENTERPRISES 4 B2C'} ({rateEstimate?.originPincode || '110059'})
             </span>
           </div>
           <div>
